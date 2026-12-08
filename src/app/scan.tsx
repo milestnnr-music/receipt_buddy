@@ -2,6 +2,7 @@
 import HeaderText from "@/components/header-text";
 import ScreenShell from "@/components/screenshell";
 import SubmitButton from "@/components/submit-button";
+import { pickReceiptPhoto } from "@/scripts/scan";
 import { View } from "react-native";
 
 export default function Scan() {
@@ -11,8 +12,9 @@ export default function Scan() {
 			<View style={{ flex: 1, alignContent: "center" }}>
 				<HeaderText header={"Scan a receipt."} />
 			</View>
-			<View style={{ flex: 3, top: 50, alignItems: "center" }}>
+			<View style={{ flex: 3, top: 50, alignItems: "center", gap: 16 }}>
 				<SubmitButton />
+				<SubmitButton label="Choose photo" capture={pickReceiptPhoto} />
 			</View>
 		</ScreenShell>
 	);

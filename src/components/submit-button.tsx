@@ -1,15 +1,24 @@
-// A custom button that specifcally calls the takeScan function in the scan script
+// A custom button that runs a capture function, then stores the scan result.
 import { scanContext } from "@/context/receiptContext";
 import { takeScan } from "@/scripts/scan";
+import { ReceiptScanResult } from "@/types/receipt_types";
 import { useContext } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-export default function SubmitButton() {
+type SubmitButtonProps = {
+	label?: string;
+	capture?: () => Promise<ReceiptScanResult | undefined>;
+};
+
+export default function SubmitButton({
+	label = "Submit",
+	capture = takeScan,
+}: SubmitButtonProps) {
 	const { setHasScanned, setScanHeader, setScanItems } =
 		useContext(scanContext);
 
 	async function handlePress() {
-		const scanResult = await takeScan();
+		const scanResult = await capture();
 		if (scanResult) {
 			setScanHeader(scanResult.header ?? { date: "", location: "", total: 0 });
 			setScanItems(scanResult.items ?? []);
@@ -30,7 +39,7 @@ export default function SubmitButton() {
 					},
 				]}
 			>
-				<Text style={styles.buttonText}>Submit</Text>
+				<Text style={styles.buttonText}>{label}</Text>
 			</Pressable>
 		</View>
 	);
@@ -39,8 +48,8 @@ export default function SubmitButton() {
 const styles = StyleSheet.create({
 	buttonBase: {
 		paddingVertical: 15,
-		paddingHorizontal: 10,
-		width: 150,
+		paddingHorizontal: 16,
+		width: 180,
 		borderRadius: 25,
 		alignItems: "center",
 		justifyContent: "center",

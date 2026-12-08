@@ -2,13 +2,17 @@
 // Call the Google ML Kit TextRecognition API, get just the "lines" read in rather than full blocks
 // Separate them out, and get the items, their associated prices - and separately information about the receipt
 
+// TODO: Improve the image quality before even reading - increase contrast and exposure of image
+
 import {
 	ReceiptHeaderItem,
 	ReceiptLineItem,
 	ReceiptScanResult,
 } from "@/types/receipt_types";
 import TextRecognition from "@react-native-ml-kit/text-recognition";
+import * as ImagePicker from "expo-image-picker";
 import ItemTaggingModule from "item-tagging";
+import { Alert } from "react-native";
 import DocumentScanner from "react-native-document-scanner-plugin";
 
 // An array of regexes to match the summary labels, and avoid adding them
@@ -84,6 +88,31 @@ export const takeScan = async () => {
 	}
 };
 
+// Opens the photo library and runs OCR on one saved receipt image.
+export const pickReceiptPhoto = async () => {
+	const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+	if (!permission.granted) {
+		Alert.alert(
+			"Photos access needed",
+			"Allow photo library access to choose a receipt you already saved.",
+		);
+		return;
+	}
+
+	const picked = await ImagePicker.launchImageLibraryAsync({
+		mediaTypes: ["images"],
+		allowsEditing: false,
+		quality: 1,
+	});
+
+	const uri = picked.assets?.[0]?.uri;
+	if (picked.canceled || !uri) {
+		return;
+	}
+
+	return ImageOCR(uri);
+};
+
 export const ImageOCR = async (uri: string) => {
 	try {
 		// Asks TextRecognition to find text
@@ -96,6 +125,7 @@ export const ImageOCR = async (uri: string) => {
 				receiptStartIndex,
 				receiptEndIndex,
 			);
+			console.log(`Items: ${JSON.stringify(receiptBodyItems, null, 2)}`);
 			const receiptHeaderItems = totalItems.slice(0, receiptStartIndex);
 			const receiptHeader = parseReceiptHeader(totalItems);
 			const receiptAddress = await parseReceiptAddress(receiptHeaderItems);
